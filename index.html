@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SAP 实施全流程</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ── Palette ── */
+  :root {
+    --bg:        #0d0d14;
+    --surface:   #16162a;
+    --surface2:  #1e1e38;
+    --fg:        #e8e8f0;
+    --fg-muted:  #7878a8;
+    --accent:    #0050CC;
+    --gold:      #C8A44A;
+    --muted:     #3a3a5c;
+    --glow-blue: rgba(0,80,204,0.22);
+    --glow-gold: rgba(200,164,74,0.18);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ── Root composition ── */
+  [data-composition-id="sap-root"] {
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* ══════════════════════════════════════════
+     SCENE SHARED STYLES
+  ══════════════════════════════════════════ */
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Grid background shared */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,80,204,0.06) 1px, rgba(0,0,0,0) 1px),
+      linear-gradient(90deg, rgba(0,80,204,0.06) 1px, rgba(0,0,0,0) 1px);
+    background-size: 80px 80px;
+    pointer-events: none;
+  }
+
+  /* ══════════════════════════════════════════
+     SCENE 1 — TITLE
+  ══════════════════════════════════════════ */
+  #s1 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 160px;
+  }
+
+  .s1-glow-left {
+    position: absolute;
+    left: -200px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 800px;
+    height: 800px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,80,204,0.30) 0%, rgba(0,80,204,0) 70%);
+    pointer-events: none;
+  }
+
+  .s1-glow-right {
+    position: absolute;
+    right: -100px;
+    bottom: -100px;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,164,74,0.18) 0%, rgba(200,164,74,0) 70%);
+    pointer-events: none;
+  }
+
+  .s1-ghost {
+    position: absolute;
+    right: 80px;
+    top: 50%;
+    font-size: 320px;
+    font-weight: 900;
+    color: rgba(0,80,204,0.06);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-family: 'Space Grotesk', sans-serif;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .s1-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .s1-title {
+    font-size: 110px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    max-width: 1100px;
+    margin-bottom: 40px;
+  }
+
+  .s1-title span {
+    color: var(--accent);
+  }
+
+  .s1-sub {
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--fg-muted);
+    max-width: 800px;
+    line-height: 1.4;
+    margin-bottom: 60px;
+  }
+
+  .s1-divider {
+    width: 120px;
+    height: 3px;
+    background: var(--gold);
+  }
+
+  .s1-reg-tl, .s1-reg-tr, .s1-reg-bl, .s1-reg-br {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+  }
+  .s1-reg-tl { top: 40px; left: 40px; border-top: 2px solid var(--muted); border-left: 2px solid var(--muted); }
+  .s1-reg-tr { top: 40px; right: 40px; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); }
+  .s1-reg-bl { bottom: 40px; left: 40px; border-bottom: 2px solid var(--muted); border-left: 2px solid var(--muted); }
+  .s1-reg-br { bottom: 40px; right: 40px; border-bottom: 2px solid var(--muted); border-right: 2px solid var(--muted); }
+
+  /* ══════════════════════════════════════════
+     SCENE 2 — 项目准备 (Phase 1)
+  ══════════════════════════════════════════ */
+  #s2 {
+    padding: 80px 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .phase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .phase-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 64px;
+    font-weight: 400;
+    color: var(--gold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .phase-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    color: var(--accent);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .phase-title {
+    font-size: 88px;
+    font-weight: 800;
+    color: var(--fg);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    margin-bottom: 48px;
+  }
+
+  .cards-row {
+    display: flex;
+    gap: 24px;
+  }
+
+  .info-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--muted);
+    border-radius: 3px;
+    padding: 32px 28px;
+    position: relative;
+  }
+
+  .info-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .card-icon {
+    font-size: 36px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--fg);
+    margin-bottom: 12px;
+  }
+
+  .card-desc {
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--fg-muted);
+    line-height: 1.5;
+  }
+
+  .s2-glow {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,80,204,0.15) 0%, rgba(0,80,204,0) 70%);
+    pointer-events: none;
+  }
+
+  /* ══════════════════════════════════════════
+     SCENE 3 — 蓝图设计 (Phase 2)
+  ══════════════════════════════════════════ */
+  #s3 {
+    padding: 80px 0 80px 140px;
+    display: flex;
+    align-items: center;
+    gap: 80px;
+  }
+
+  .s3-left {
+    flex: 0 0 680px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .s3-right {
+    flex: 1;
+    height: 860px;
+    position: relative;
+  }
+
+  .blueprint-panel {
+    background: var(--surface);
+    border: 1px solid var(--muted);
+    border-radius: 3px;
+    height: 100%;
+    padding: 48px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bp-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,80,204,0.1) 1px, rgba(0,0,0,0) 1px),
+      linear-gradient(90deg, rgba(0,80,204,0.1) 1px, rgba(0,0,0,0) 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  .bp-module {
+    position: relative;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .bp-module-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    min-width: 40px;
+  }
+
+  .bp-module-name {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .bp-module-tag {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    background: rgba(0,80,204,0.15);
+    padding: 4px 12px;
+    border-radius: 2px;
+  }
+
+  /* ══════════════════════════════════════════
+     SCENE 4 — 系统实现 (Phase 3)
+  ══════════════════════════════════════════ */
+  #s4 {
+    padding: 80px 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .s4-glow-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 900px;
+    height: 900px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,80,204,0.12) 0%, rgba(0,80,204,0) 70%);
+    pointer-events: none;
+  }
+
+  .progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 48px;
+  }
+
+  .prog-item {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .prog-label {
+    width: 260px;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--fg);
+    flex-shrink: 0;
+  }
+
+  .prog-bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--muted);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .prog-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transform-origin: left;
+  }
+
+  .prog-pct {
+    width: 80px;
+    text-align: right;
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ══════════════════════════════════════════
+     SCENE 5 — UAT测试 (Phase 4)
+  ══════════════════════════════════════════ */
+  #s5 {
+    padding: 80px 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .uat-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 48px;
+  }
+
+  .stat-block {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--muted);
+    border-radius: 3px;
+    padding: 40px 36px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-block::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 80px;
+    font-weight: 400;
+    color: var(--gold);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 12px;
+  }
+
+  .stat-unit {
+    font-size: 36px;
+    color: var(--accent);
+  }
+
+  .stat-desc {
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--fg-muted);
+    line-height: 1.4;
+  }
+
+  /* ══════════════════════════════════════════
+     SCENE 6 — 上线与支持 (Go-Live)
+  ══════════════════════════════════════════ */
+  #s6 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px 160px;
+  }
+
+  .golive-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 1000px;
+    height: 1000px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,80,204,0.25) 0%, rgba(200,164,74,0.08) 50%, rgba(0,80,204,0) 70%);
+    pointer-events: none;
+  }
+
+  .golive-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .golive-title {
+    font-size: 120px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--fg);
+    margin-bottom: 40px;
+  }
+
+  .golive-title .accent { color: var(--accent); }
+
+  .golive-sub {
+    font-size: 34px;
+    font-weight: 300;
+    color: var(--fg-muted);
+    max-width: 900px;
+    line-height: 1.4;
+    margin-bottom: 64px;
+  }
+
+  .golive-checklist {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+  }
+
+  .golive-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    padding: 12px 28px;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     ROOT COMPOSITION
+═══════════════════════════════════════════ -->
+<div data-composition-id="sap-root" data-start="0" data-width="1920" data-height="1080">
+
+  <!-- ────────── SCENE 1: TITLE ────────── -->
+  <div id="s1" class="scene clip" data-start="0" data-duration="9" data-track-index="1">
+    <div class="grid-bg"></div>
+    <div class="s1-glow-left"></div>
+    <div class="s1-glow-right"></div>
+    <div class="s1-ghost">SAP</div>
+
+    <div id="s1-tag" class="s1-tag">Enterprise Digital Transformation</div>
+    <div id="s1-title" class="s1-title">SAP <span>实施</span><br>全流程</div>
+    <div id="s1-sub" class="s1-sub">从项目准备到系统上线——六大阶段的系统性工程方法</div>
+    <div id="s1-divider" class="s1-divider"></div>
+
+    <!-- Registration marks -->
+    <div class="s1-reg-tl"></div>
+    <div class="s1-reg-tr"></div>
+    <div class="s1-reg-bl"></div>
+    <div class="s1-reg-br"></div>
+  </div>
+
+  <!-- ────────── SCENE 2: 项目准备 ────────── -->
+  <div id="s2" class="scene clip" data-start="9" data-duration="9" data-track-index="1">
+    <div class="grid-bg"></div>
+    <div class="s2-glow"></div>
+
+    <div class="phase-badge">
+      <div id="s2-num" class="phase-num">01</div>
+      <div id="s2-plabel" class="phase-label">Phase One</div>
+    </div>
+    <div id="s2-title" class="phase-title">项目准备</div>
+
+    <div class="cards-row">
+      <div id="s2-c1" class="info-card">
+        <div class="card-icon">🎯</div>
+        <div class="card-title">范围定义</div>
+        <div class="card-desc">明确业务边界，锁定实施模块与目标系统，建立清晰的项目章程</div>
+      </div>
+      <div id="s2-c2" class="info-card">
+        <div class="card-icon">👥</div>
+        <div class="card-title">团队组建</div>
+        <div class="card-desc">核心顾问团队、业务专家及变更管理负责人到位，建立治理架构</div>
+      </div>
+      <div id="s2-c3" class="info-card">
+        <div class="card-icon">📋</div>
+        <div class="card-title">基线评估</div>
+        <div class="card-desc">现状流程诊断、IT 基础架构摸底，识别关键差距与高风险点</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────── SCENE 3: 蓝图设计 ────────── -->
+  <div id="s3" class="scene clip" data-start="18" data-duration="9" data-track-index="1">
+    <div class="grid-bg"></div>
+
+    <div class="s3-left">
+      <div class="phase-badge">
+        <div id="s3-num" class="phase-num">02</div>
+        <div id="s3-plabel" class="phase-label">Phase Two</div>
+      </div>
+      <div id="s3-title" class="phase-title">蓝图<br>设计</div>
+      <div id="s3-sub" style="font-size:26px; font-weight:300; color: #7878a8; line-height:1.5; max-width:560px;">
+        业务流程蓝图（BBP）确定系统配置方向，定义主数据规范与集成接口策略
+      </div>
+    </div>
+
+    <div class="s3-right">
+      <div class="blueprint-panel">
+        <div class="bp-grid"></div>
+        <div id="s3-m1" class="bp-module">
+          <div class="bp-module-num">FI</div>
+          <div class="bp-module-name">财务管理 Financial</div>
+          <div class="bp-module-tag">核心模块</div>
+        </div>
+        <div id="s3-m2" class="bp-module">
+          <div class="bp-module-num">CO</div>
+          <div class="bp-module-name">控制模块 Controlling</div>
+          <div class="bp-module-tag">核心模块</div>
+        </div>
+        <div id="s3-m3" class="bp-module">
+          <div class="bp-module-num">MM</div>
+          <div class="bp-module-name">物料管理 Materials</div>
+          <div class="bp-module-tag">供应链</div>
+        </div>
+        <div id="s3-m4" class="bp-module">
+          <div class="bp-module-num">SD</div>
+          <div class="bp-module-name">销售分销 Sales</div>
+          <div class="bp-module-tag">供应链</div>
+        </div>
+        <div id="s3-m5" class="bp-module">
+          <div class="bp-module-num">PP</div>
+          <div class="bp-module-name">生产计划 Production</div>
+          <div class="bp-module-tag">制造</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────── SCENE 4: 系统实现 ────────── -->
+  <div id="s4" class="scene clip" data-start="27" data-duration="9" data-track-index="1">
+    <div class="grid-bg"></div>
+    <div class="s4-glow-center"></div>
+
+    <div class="phase-badge">
+      <div id="s4-num" class="phase-num">03</div>
+      <div id="s4-plabel" class="phase-label">Phase Three</div>
+    </div>
+    <div id="s4-title" class="phase-title">系统实现</div>
+
+    <div class="progress-list">
+      <div id="s4-p1" class="prog-item">
+        <div class="prog-label">系统配置</div>
+        <div class="prog-bar-track"><div class="prog-bar-fill" style="width:92%"></div></div>
+        <div class="prog-pct">92%</div>
+      </div>
+      <div id="s4-p2" class="prog-item">
+        <div class="prog-label">报表开发</div>
+        <div class="prog-bar-track"><div class="prog-bar-fill" style="width:78%"></div></div>
+        <div class="prog-pct">78%</div>
+      </div>
+      <div id="s4-p3" class="prog-item">
+        <div class="prog-label">接口集成</div>
+        <div class="prog-bar-track"><div class="prog-bar-fill" style="width:65%"></div></div>
+        <div class="prog-pct">65%</div>
+      </div>
+      <div id="s4-p4" class="prog-item">
+        <div class="prog-label">数据迁移</div>
+        <div class="prog-bar-track"><div class="prog-bar-fill" style="width:54%"></div></div>
+        <div class="prog-pct">54%</div>
+      </div>
+      <div id="s4-p5" class="prog-item">
+        <div class="prog-label">用户培训</div>
+        <div class="prog-bar-track"><div class="prog-bar-fill" style="width:40%"></div></div>
+        <div class="prog-pct">40%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────── SCENE 5: UAT ────────── -->
+  <div id="s5" class="scene clip" data-start="36" data-duration="9" data-track-index="1">
+    <div class="grid-bg"></div>
+
+    <div class="phase-badge">
+      <div id="s5-num" class="phase-num">04</div>
+      <div id="s5-plabel" class="phase-label">Phase Four</div>
+    </div>
+    <div id="s5-title" class="phase-title">用户验收测试 UAT</div>
+
+    <div class="uat-stats">
+      <div id="s5-st1" class="stat-block">
+        <div class="stat-value">486<span class="stat-unit">+</span></div>
+        <div class="stat-desc">测试用例覆盖<br>核心业务场景</div>
+      </div>
+      <div id="s5-st2" class="stat-block">
+        <div class="stat-value">98<span class="stat-unit">%</span></div>
+        <div class="stat-desc">测试通过率<br>阻断性问题清零</div>
+      </div>
+      <div id="s5-st3" class="stat-block">
+        <div class="stat-value">3<span class="stat-unit">轮</span></div>
+        <div class="stat-desc">回归测试<br>覆盖全链路流程</div>
+      </div>
+      <div id="s5-st4" class="stat-block">
+        <div class="stat-value">120<span class="stat-unit">h</span></div>
+        <div class="stat-desc">关键用户<br>系统操作培训</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────── SCENE 6: GO-LIVE ────────── -->
+  <div id="s6" class="scene clip" data-start="45" data-duration="9" data-track-index="1">
+    <div class="grid-bg"></div>
+    <div class="golive-glow" id="s6-glow"></div>
+
+    <div id="s6-label" class="golive-label">Final Phase · System Go-Live</div>
+    <div id="s6-title" class="golive-title">系统<br><span class="accent">上线</span></div>
+    <div id="s6-sub" class="golive-sub">生产系统切换、持续运营保障与后续优化支持——SAP 实施的最终交付</div>
+    <div id="s6-checks" class="golive-checklist">
+      <div class="golive-item">✓ 切割切换</div>
+      <div class="golive-item">✓ 数据验证</div>
+      <div class="golive-item">✓ 驻场支持</div>
+      <div class="golive-item">✓ 持续优化</div>
+    </div>
+
+    <!-- Registration marks -->
+    <div class="s1-reg-tl"></div>
+    <div class="s1-reg-tr"></div>
+    <div class="s1-reg-bl"></div>
+    <div class="s1-reg-br"></div>
+  </div>
+
+</div><!-- /sap-root -->
+
+<!-- ════════ GSAP ════════ -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+
+// ─── SCENE 1: TITLE (0–9s) ─────────────────────────────
+const s1Start = 0.2;
+
+tl.fromTo('.s1-glow-left', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.8, ease: 'sine.inOut' }, s1Start);
+tl.fromTo('.s1-glow-right', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 2.0, ease: 'sine.inOut' }, s1Start + 0.3);
+tl.fromTo('.s1-ghost', { x: 80, yPercent: -50, opacity: 0 }, { x: 0, yPercent: -50, opacity: 1, duration: 1.6, ease: 'power2.out' }, s1Start);
+
+
+tl.fromTo('#s1-tag', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, s1Start + 0.4);
+tl.fromTo('#s1-title', { y: 60, opacity: 0, skewX: -3 }, { y: 0, opacity: 1, skewX: 0, duration: 0.7, ease: 'expo.out' }, s1Start + 0.65);
+tl.fromTo('#s1-sub', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }, s1Start + 1.0);
+tl.fromTo('#s1-divider', { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: 'power3.out' }, s1Start + 1.3);
+
+// Registration marks entrance
+tl.fromTo('.s1-reg-tl', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, s1Start);
+tl.fromTo('.s1-reg-tr', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, s1Start + 0.1);
+tl.fromTo('.s1-reg-bl', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, s1Start + 0.2);
+tl.fromTo('.s1-reg-br', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, s1Start + 0.3);
+
+// Ambient: ghost text slow drift — starts after entrance completes
+tl.to('.s1-ghost', { x: -20, yPercent: -50, duration: 6.5, ease: 'sine.inOut', overwrite: 'auto' }, s1Start + 1.7);
+
+// ─── SCENE TRANSITION S1 → S2: blur push ──────────────
+// (CSS transition via opacity/y on scenes)
+tl.fromTo('#s2', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 8.8);
+tl.fromTo('#s1', { opacity: 1 }, { opacity: 0, duration: 0.5, ease: 'power2.in' }, 8.8);
+
+// ─── SCENE 2: 项目准备 (9–18s) ────────────────────────
+const s2Start = 9.0;
+
+tl.fromTo('#s2-num', { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: 'expo.out' }, s2Start + 0.2);
+tl.fromTo('#s2-plabel', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }, s2Start + 0.5);
+tl.fromTo('#s2-title', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, s2Start + 0.7);
+
+tl.fromTo('#s2-c1', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, s2Start + 1.2);
+tl.fromTo('#s2-c2', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, s2Start + 1.45);
+tl.fromTo('#s2-c3', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, s2Start + 1.7);
+
+// Ambient glow pulse
+tl.to('.s2-glow', { scale: 1.15, duration: 4, yoyo: true, repeat: 2, ease: 'sine.inOut' }, s2Start);
+
+// ─── SCENE TRANSITION S2 → S3 ──────────────────────────
+tl.fromTo('#s3', { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out' }, 17.7);
+tl.fromTo('#s2', { opacity: 1, x: 0 }, { opacity: 0, x: -80, duration: 0.5, ease: 'power3.in' }, 17.7);
+
+// ─── SCENE 3: 蓝图设计 (18–27s) ───────────────────────
+const s3Start = 18.0;
+
+tl.fromTo('#s3-num', { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: 'expo.out' }, s3Start + 0.2);
+tl.fromTo('#s3-plabel', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }, s3Start + 0.5);
+tl.fromTo('#s3-title', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, s3Start + 0.7);
+tl.fromTo('#s3-sub', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, s3Start + 1.1);
+
+// Blueprint module stagger
+tl.fromTo('#s3-m1', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, s3Start + 0.5);
+tl.fromTo('#s3-m2', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, s3Start + 0.7);
+tl.fromTo('#s3-m3', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, s3Start + 0.9);
+tl.fromTo('#s3-m4', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, s3Start + 1.1);
+tl.fromTo('#s3-m5', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, s3Start + 1.3);
+
+// Ambient: blueprint grid slow scale
+tl.to('.blueprint-panel', { scale: 1.02, duration: 8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, s3Start);
+
+// ─── SCENE TRANSITION S3 → S4 ──────────────────────────
+tl.fromTo('#s4', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 26.8);
+tl.fromTo('#s3', { opacity: 1 }, { opacity: 0, duration: 0.5, ease: 'power2.in' }, 26.8);
+
+// ─── SCENE 4: 系统实现 (27–36s) ───────────────────────
+const s4Start = 27.0;
+
+tl.fromTo('#s4-num', { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: 'expo.out' }, s4Start + 0.2);
+tl.fromTo('#s4-plabel', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }, s4Start + 0.5);
+tl.fromTo('#s4-title', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, s4Start + 0.7);
+
+// Progress bars entrance — stagger + bar fill animation
+tl.fromTo('#s4-p1', { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, s4Start + 1.1);
+tl.fromTo('#s4-p2', { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, s4Start + 1.3);
+tl.fromTo('#s4-p3', { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, s4Start + 1.5);
+tl.fromTo('#s4-p4', { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, s4Start + 1.7);
+tl.fromTo('#s4-p5', { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, s4Start + 1.9);
+
+// Bar fill animation (scaleX)
+tl.fromTo('#s4-p1 .prog-bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'expo.out' }, s4Start + 1.2);
+tl.fromTo('#s4-p2 .prog-bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'expo.out' }, s4Start + 1.4);
+tl.fromTo('#s4-p3 .prog-bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: 'expo.out' }, s4Start + 1.6);
+tl.fromTo('#s4-p4 .prog-bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.out' }, s4Start + 1.8);
+tl.fromTo('#s4-p5 .prog-bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.out' }, s4Start + 2.0);
+
+// Ambient center glow pulse
+tl.to('.s4-glow-center', { scale: 1.2, duration: 4.5, yoyo: true, repeat: 2, ease: 'sine.inOut' }, s4Start);
+
+// ─── SCENE TRANSITION S4 → S5 ──────────────────────────
+tl.fromTo('#s5', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 35.7);
+tl.fromTo('#s4', { opacity: 1, y: 0 }, { opacity: 0, y: -50, duration: 0.5, ease: 'power3.in' }, 35.7);
+
+// ─── SCENE 5: UAT (36–45s) ────────────────────────────
+const s5Start = 36.0;
+
+tl.fromTo('#s5-num', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(2)' }, s5Start + 0.2);
+tl.fromTo('#s5-plabel', { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }, s5Start + 0.5);
+tl.fromTo('#s5-title', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, s5Start + 0.7);
+
+tl.fromTo('#s5-st1', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, s5Start + 1.2);
+tl.fromTo('#s5-st2', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, s5Start + 1.45);
+tl.fromTo('#s5-st3', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, s5Start + 1.7);
+tl.fromTo('#s5-st4', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, s5Start + 1.95);
+
+// ─── SCENE TRANSITION S5 → S6 ──────────────────────────
+tl.fromTo('#s6', { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' }, 44.6);
+tl.fromTo('#s5', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.03, duration: 0.5, ease: 'power2.in' }, 44.6);
+
+// ─── SCENE 6: GO-LIVE (45–54s) ────────────────────────
+const s6Start = 45.0;
+
+tl.fromTo('#s6-glow', { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.5, ease: 'sine.inOut' }, s6Start + 0.1);
+tl.fromTo('#s6-label', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, s6Start + 0.4);
+tl.fromTo('#s6-title', { y: 70, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'expo.out' }, s6Start + 0.7);
+tl.fromTo('#s6-sub', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }, s6Start + 1.2);
+
+// Checklist items stagger
+const checks = document.querySelectorAll('.golive-item');
+checks.forEach((el, i) => {
+  tl.fromTo(el, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'back.out(1.8)' }, s6Start + 1.7 + i * 0.15);
+});
+
+// Ambient glow breathing — starts after entrance completes at s6Start+1.6
+tl.to('#s6-glow', { scale: 1.12, duration: 4, yoyo: true, repeat: 2, ease: 'sine.inOut', overwrite: 'auto' }, s6Start + 1.7);
+
+// Final fade out
+tl.to('#s6', { opacity: 0, duration: 0.8, ease: 'power2.in' }, 53.2);
+
+// ─── Register ─────────────────────────────────────────
+window.__timelines['sap-root'] = tl;
+</script>
+
+</body>
+</html>
